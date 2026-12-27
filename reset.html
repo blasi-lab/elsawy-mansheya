@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كلمة مرور جديدة | نظام إدارة السنتر</title>
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#466732">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23141A0E'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23E7EDB6' font-family='sans-serif'>س</text></svg>">
+</head>
+<body data-page="reset">
+<div class="auth-wrap">
+  <main class="auth-card card">
+    <div class="brand" style="margin-bottom:16px">
+      <span class="brand-mark">س</span>
+      <span class="brand-text"><b>نظام إدارة السنتر</b><small>تعيين كلمة المرور</small></span>
+    </div>
+    <h1>كلمة مرور جديدة</h1>
+    <p class="lead" id="reset-lead">اكتب كلمة المرور الجديدة مرتين.</p>
+
+    <form id="reset-form" class="form-grid" hidden>
+      <label class="field">كلمة المرور الجديدة
+        <input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="••••••••">
+      </label>
+      <label class="field">تأكيد كلمة المرور
+        <input name="confirm" type="password" autocomplete="new-password" minlength="8" required placeholder="••••••••">
+      </label>
+      <button class="btn btn-full" type="submit">حفظ كلمة المرور</button>
+      <p class="muted" id="reset-msg" style="min-height:16px"></p>
+    </form>
+
+    <p class="auth-foot"><a href="index.html" style="font-weight:800;color:#33501F">→ رجوع لصفحة الدخول</a></p>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="brand.js"></script>
+
+<script>
+(function(){
+  var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  var form = document.getElementById('reset-form');
+  var lead = document.getElementById('reset-lead');
+  var msg = document.getElementById('reset-msg');
+
+  async function ready(){
+    // اللينك بيوصل بالتوكن في الهاش، والمكتبة بتفتح جلسة مؤقتة لوحدها
+    var s = await client.auth.getSession();
+    if (s.data && s.data.session) {
+      form.hidden = false;
+      lead.textContent = 'اكتب كلمة المرور الجديدة مرتين.';
+    } else {
+      lead.textContent = 'اللينك مش صالح أو انتهت صلاحيته. اطلب لينك جديد من صفحة الدخول.';
+      setTimeout(function(){ location.replace('index.html'); }, 4000);
+    }
+  }
+  ready();
+  client.auth.onAuthStateChange(function(_e, session){ if (session) { form.hidden = false; } });
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var f = new FormData(form);
+    var p1 = String(f.get('password')), p2 = String(f.get('confirm'));
+    if (p1 !== p2) { msg.textContent = 'كلمتين المرور مش زي بعض'; msg.style.color = '#B4402F'; return; }
+    if (p1.length < 8) { msg.textContent = 'كلمة المرور 8 حروف على الأقل'; msg.style.color = '#B4402F'; return; }
+    msg.textContent = 'بنحفظ…'; msg.style.color = '#33501F';
+    var r = await client.auth.updateUser({ password: p1 });
+    if (r.error) { msg.textContent = 'مش اتحفظت: ' + r.error.message; msg.style.color = '#B4402F'; return; }
+    msg.textContent = 'اتحفظت. بنوديك للنظام…'; msg.style.color = '#33501F';
+    setTimeout(function(){ location.replace('app.html'); }, 900);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نظام إدارة السنتر</title>
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#466732">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23141A0E'/><text x='50' y='70' font-size='58' text-anchor='middle' fill='%23E7EDB6' font-family='sans-serif'>س</text></svg>">
+</head>
+<body data-page="app">
+<header class="topbar no-print">
+  <div class="brand">
+    <span class="brand-mark">س</span>
+    <span class="brand-text"><b id="centre-name">السنتر</b><small id="centre-sub">إدارة القاعات والأعداد</small></span>
+  </div>
+  <div class="topbar-actions">
+    <span class="user-chip" id="user-chip"></span>
+    <button class="btn btn-ghost btn-sm" id="logout">خروج</button>
+  </div>
+</header>
+
+<main class="shell">
+  <nav class="tabs no-print" id="tabs" aria-label="أقسام النظام"></nav>
+  <section id="view" aria-live="polite">
+    <div class="list"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-card" id="modal-card"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="brand.js"></script>
+
+<script src="app.js"></script>
+<script src="views.js"></script>
+<script src="views2.js"></script>
+</body>
+</html>
