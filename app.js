@@ -88,6 +88,16 @@ async function boot() {
   state.centres = mine.data || [];
   const active = state.centres.find((c) => c.centre_id === prof.data.active_centre_id) || state.centres[0];
   if (!active) { document.getElementById('view').innerHTML = `<div class="card panel"><p>الحساب ده مش عضو في أي سنتر.</p></div>`; return; }
+  // كل لينك بيفتح سنتره: لو النسخة ليها سنتر افتراضي والحساب عضو فيه، بننقله عليه مرة واحدة
+  if (typeof BRAND !== 'undefined' && BRAND && BRAND.defaultCentre) {
+    const want = state.centres.find((x) => x.name === BRAND.defaultCentre);
+    const tried = sessionStorage.getItem('centre-default-tried');
+    if (want && want.centre_id !== active.centre_id && !tried) {
+      sessionStorage.setItem('centre-default-tried', '1');
+      const sw = await sb.rpc('switch_centre', { p_centre: want.centre_id });
+      if (!sw.error) { location.reload(); return; }
+    }
+  }
   state.role = active.role;
   state.readonly = active.role === 'viewer';
   if (state.readonly) {
